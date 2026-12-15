@@ -1,5 +1,10 @@
 import { filterCountries, getCountryByIso2 } from './countries';
-import { defaultPhoneEngine, extractDigits, normalizeRawInput } from './defaultEngine';
+import {
+  defaultPhoneEngine,
+  extractDigits,
+  mapCaretPosition,
+  normalizeRawInput,
+} from './defaultEngine';
 import { createCountryNameResolver } from './flags';
 import type {
   CountryData,
@@ -12,6 +17,8 @@ import type {
   PhoneInputState,
   PhoneValidationResult,
 } from './types';
+
+const MAX_E164_DIGITS = 15;
 
 export class PhoneController {
   readonly countries: readonly CountryData[];
@@ -84,8 +91,12 @@ export class PhoneController {
           this._country = this.findCountry(detected) ?? this._country;
         }
       }
+      const clamped = this.clampInputDigits(
+        this._initialValueInput,
+        this._initialValueInput.length
+      );
       this._value = this.engine.formatAsYouType(
-        normalized,
+        clamped.value,
         this._country?.iso2 ?? null,
         this.mode
       );
@@ -148,15 +159,62 @@ export class PhoneController {
   }
 
   /**
-   * Handles user typing / input with caret preservation, strictMode enforcement,
+   * Caps input digits to the active country's maxLength (accounting for dial code
+   * and optional national trunk prefix), or ITU-T E.164 max (15) if no country is active.
+   */
+  private clampInputDigits(rawInput: string, caret: number): FormatWithCaretResult {
+    const normalized = normalizeRawInput(rawInput);
+    const hasPlus = normalized.startsWith('+');
+    const digits = extractDigits(normalized);
+
+    let maxTotal = MAX_E164_DIGITS;
+    if (this._country) {
+      const dial = this._country.dialCode;
+      const trunk = this._country.trunkPrefix;
+      const includesDialCode =
+        this.mode === 'international' || (hasPlus && digits.startsWith(dial));
+
+      if (includesDialCode) {
+        const nationalPart = digits.startsWith(dial) ? digits.slice(dial.length) : digits;
+        const trunkExtra =
+          this.mode !== 'international' &&
+          trunk &&
+          nationalPart.startsWith(trunk) &&
+          nationalPart.length > this._country.minLength
+            ? trunk.length
+            : 0;
+        maxTotal = dial.length + trunkExtra + this._country.maxLength;
+      } else {
+        const trunkExtra =
+          trunk && digits.startsWith(trunk) && digits.length > this._country.minLength
+            ? trunk.length
+            : 0;
+        maxTotal = trunkExtra + this._country.maxLength;
+      }
+    }
+
+    if (digits.length <= maxTotal) {
+      return { value: rawInput, caret };
+    }
+
+    const trimmedDigits = digits.slice(0, maxTotal);
+    const nextValue = hasPlus ? `+${trimmedDigits}` : trimmedDigits;
+    const nextCaret = mapCaretPosition(
+      rawInput,
+      caret,
+      nextValue,
+      this.mode === 'international'
+    );
+    return { value: nextValue, caret: nextCaret };
+  }
+
+  /**
+   * Handles user typing / input with caret preservation, digit capping,
    * and automatic country detection on international prefixes.
    */
   handleInput(rawInput: string, caret: number): FormatWithCaretResult {
-    let workingInput = rawInput;
-    let workingCaret = caret;
-
     // Detect country from '+' or '00' prefix
-    const normalized = normalizeRawInput(workingInput);
+    const normalized = normalizeRawInput(rawInput);
     if (this.autoDetectCountry && normalized.startsWith('+')) {
       const detectedIso2 = this.engine.detectCountry(
         normalized,
@@ -172,27 +230,11 @@ export class PhoneController {
       }
     }
 
-    // Strict mode: cap national digits to country.maxLength
-    if (this.strictMode && this._country) {
-      const hasPlus = normalized.startsWith('+');
-      const digits = extractDigits(normalized);
-      const dial = this._country.dialCode;
-      const maxTotal =
-        this.mode === 'international' || (hasPlus && digits.startsWith(dial))
-          ? dial.length + this._country.maxLength
-          : this._country.maxLength;
-
-      if (digits.length > maxTotal) {
-        // Trim excess digits while keeping leading '+' if present
-        const trimmedDigits = digits.slice(0, maxTotal);
-        workingInput = hasPlus ? `+${trimmedDigits}` : trimmedDigits;
-        workingCaret = Math.min(workingCaret, workingInput.length);
-      }
-    }
+    const clamped = this.clampInputDigits(rawInput, caret);
 
     const formatted = this.engine.formatWithCaret(
-      workingInput,
-      workingCaret,
+      clamped.value,
+      clamped.caret,
       this._country?.iso2 ?? null,
       this.mode
     );

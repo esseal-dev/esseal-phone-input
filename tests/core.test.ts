@@ -108,6 +108,34 @@ describe('PhoneController (headless)', () => {
     });
   });
 
+  it('caps digits at country maxLength by default even when strictMode is false', () => {
+    const separate = new PhoneController({ defaultCountry: 'PK' });
+    separate.handleInput('30012345679999', 14);
+    expect(separate.getValue()).toBe('300 1234567');
+    expect(separate.getParsed().nationalDigits).toBe('3001234567');
+
+    const intl = new PhoneController({
+      defaultCountry: 'US',
+      mode: 'international',
+    });
+    intl.handleInput('+1 415 555 26719999', 19);
+    expect(intl.getValue()).toBe('+1 (415) 555-2671');
+    expect(intl.getParsed().e164).toBe('+14155552671');
+
+    // Allows leading national trunk prefix (e.g. 03001234567 in PK) and caps after it
+    const withTrunk = new PhoneController({ defaultCountry: 'PK' });
+    withTrunk.handleInput('0300123456799', 13);
+    expect(withTrunk.getParsed().nationalDigits).toBe('3001234567');
+    expect(withTrunk.getParsed().e164).toBe('+923001234567');
+
+    // Preserves caret position when inserting mid-string at maxLength
+    const midEdit = new PhoneController({ defaultCountry: 'US' });
+    midEdit.handleInput('(415) 555-2671', 14);
+    const res = midEdit.handleInput('(4195) 555-2671', 4);
+    expect(res.value).toBe('(419) 555-5267');
+    expect(res.caret).toBe(4);
+  });
+
   it('enforces strictMode max length', () => {
     const ctrl = new PhoneController({
       defaultCountry: 'PK',

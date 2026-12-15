@@ -153,7 +153,7 @@ Supports form association (`ElementInternals`), `change`, `country-change`, and 
 | `onlyCountries` | `CountryIso2[]` | `undefined` | Restrict selectable countries |
 | `excludeCountries` | `CountryIso2[]` | `undefined` | Exclude specific countries |
 | `preferredCountries` | `CountryIso2[]` | `undefined` | Pin countries to top of list |
-| `strictMode` | `boolean` | `false` | Block non-digits and cap at `maxLength` |
+| `strictMode` | `boolean` | `false` | Block non-numeric keystrokes on `keydown` (digits are always capped at `maxLength`) |
 | `autoDetectCountry` | `boolean` | `true` | Auto-switch country on `+` international input |
 | `validateOn` | `'blur' \| 'change' \| 'submit'` | `'blur'` | When invalid styling/ARIA attributes appear |
 | `clearable` | `boolean` | `false` | Show clear button when non-empty |

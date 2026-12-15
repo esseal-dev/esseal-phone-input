@@ -33,6 +33,18 @@ describe('libphonenumber-js adapter', () => {
     expect(gb.validation.isValid).toBe(true);
   });
 
+  it('caps digits in PhoneController even with libphonenumberEngine and strictMode: false', () => {
+    const ctrl = new PhoneController({
+      defaultCountry: 'US',
+      mode: 'international',
+      engine: libphonenumberEngine,
+    });
+
+    ctrl.handleInput('+1 415 555 26719999', 19);
+    expect(ctrl.getValue()).toBe('+1 415 555 2671');
+    expect(ctrl.getParsed().e164).toBe('+14155552671');
+  });
+
   it('reports TOO_SHORT and TOO_LONG accurately', () => {
     expect(libphonenumberEngine.validate('30012', 'PK').error).toBe('TOO_SHORT');
     expect(libphonenumberEngine.validate('3001234567890123', 'PK').error).toBe('TOO_LONG');

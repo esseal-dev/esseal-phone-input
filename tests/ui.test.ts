@@ -145,6 +145,19 @@ describe('EssealPhoneInput DOM UI', () => {
     inst.destroy();
   });
 
+  it('caps typed digits at country maxLength even when strictMode is false', () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+
+    const inst = createPhoneInput(container, { defaultCountry: 'US' });
+    inst.input.value = '4155552671999999';
+    inst.input.dispatchEvent(new Event('input', { bubbles: true }));
+
+    expect(inst.input.value).toBe('(415) 555-2671');
+    expect(inst.getE164()).toBe('+14155552671');
+    inst.destroy();
+  });
+
   it('blocks non-numeric keys in strictMode', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
