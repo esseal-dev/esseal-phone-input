@@ -1,7 +1,19 @@
 {
   "name": "esseal-phone-input",
-  "version": "0.1.0",
-  "description": "A lightweight, dependency-free Vanilla TypeScript international phone input with headless core, accessible UI, React/Web Component wrappers, offline SVG flags, and optional libphonenumber-js adapter.",
+  "version": "1.0.0",
+  "description": "A lightweight, dependency-free Vanilla TypeScript international phone input with headless core, accessible UI, React/Web Component wrappers, offline WebP/SVG flags, and optional libphonenumber-js adapter.",
+  "author": {
+    "name": "Esseal LTD",
+    "url": "https://esseal.co.uk"
+  },
+  "homepage": "https://esseal.co.uk/products/esseal-phone-input",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/esseal-dev/esseal-phone-input.git"
+  },
+  "bugs": {
+    "url": "https://github.com/esseal-dev/esseal-phone-input/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -113,5 +125,8 @@
     "libphonenumber",
     "headless"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }

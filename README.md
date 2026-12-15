@@ -1,6 +1,8 @@
 # esseal-phone-input
 
-A lightweight, dependency-free Vanilla TypeScript international phone input with a **headless core**, **accessible DOM UI**, **React & Web Component wrappers**, **opt-in offline SVG flags**, and an **optional `libphonenumber-js` adapter** for strict telecom validation.
+A lightweight, dependency-free Vanilla TypeScript international phone input with a **headless core**, **accessible DOM UI**, **React & Web Component wrappers**, **opt-in offline WebP/SVG flags**, and an **optional `libphonenumber-js` adapter** for strict telecom validation.
+
+**Product & Live Demo:** [https://esseal.co.uk/products/esseal-phone-input](https://esseal.co.uk/products/esseal-phone-input) — built by [Esseal LTD](https://esseal.co.uk).
 
 ## Highlights
 
