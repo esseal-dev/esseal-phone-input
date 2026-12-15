@@ -1,0 +1,105 @@
+{
+  "name": "esseal-phone-input",
+  "version": "0.1.0",
+  "description": "A lightweight, dependency-free Vanilla TypeScript international phone input with headless core, accessible UI, React/Web Component wrappers, offline SVG flags, and optional libphonenumber-js adapter.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/esseal-phone-input.iife.js",
+  "jsdelivr": "./dist/esseal-phone-input.iife.js",
+  "style": "./dist/style.css",
+  "sideEffects": [
+    "*.css",
+    "./dist/web-component/*"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js",
+      "require": "./dist/core/index.cjs"
+    },
+    "./flags": {
+      "types": "./dist/flags/index.d.ts",
+      "import": "./dist/flags/index.js",
+      "require": "./dist/flags/index.cjs"
+    },
+    "./libphonenumber": {
+      "types": "./dist/adapters/libphonenumber.d.ts",
+      "import": "./dist/adapters/libphonenumber.js",
+      "require": "./dist/adapters/libphonenumber.cjs"
+    },
+    "./libphonenumber/factory": {
+      "types": "./dist/adapters/libphonenumberFactory.d.ts",
+      "import": "./dist/adapters/libphonenumberFactory.js",
+      "require": "./dist/adapters/libphonenumberFactory.cjs"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "require": "./dist/react/index.cjs"
+    },
+    "./web-component": {
+      "types": "./dist/web-component/index.d.ts",
+      "import": "./dist/web-component/index.js",
+      "require": "./dist/web-component/index.cjs"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "peerDependencies": {
+    "libphonenumber-js": "^1.11.0",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "libphonenumber-js": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.11",
+    "flag-icons": "^7.5.0",
+    "happy-dom": "^17.4.4",
+    "libphonenumber-js": "^1.12.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vite-plugin-dts": "^4.5.3",
+    "vitest": "^3.0.9"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --config vite.iife.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "playground": "vite --open /playground/index.html"
+  },
+  "keywords": [
+    "phone-input",
+    "international-phone",
+    "tel-input",
+    "phone-number",
+    "vanilla-ts",
+    "typescript",
+    "web-component",
+    "react-phone-input",
+    "e164",
+    "libphonenumber",
+    "headless"
+  ],
+  "license": "MIT"
+}

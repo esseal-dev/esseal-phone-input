@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>esseal-phone-input Playground</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        max-width: 720px;
+        margin: 2rem auto;
+        padding: 0 1.25rem 4rem;
+        background: #f9fafb;
+        color: #111827;
+        line-height: 1.5;
+      }
+      body.dark {
+        background: #030712;
+        color: #f9fafb;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+      body.dark .card {
+        background: #111827;
+        border-color: #1f2937;
+      }
+      h2 {
+        margin: 0 0 0.25rem;
+        font-size: 1rem;
+      }
+      p.desc {
+        margin: 0 0 0.875rem;
+        font-size: 0.875rem;
+        color: #6b7280;
+      }
+      pre.output {
+        margin: 0.75rem 0 0;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        background: #f3f4f6;
+        font-size: 0.8125rem;
+        overflow-x: auto;
+      }
+      body.dark pre.output {
+        background: #1f2937;
+      }
+      button.toggle {
+        padding: 0.45rem 0.85rem;
+        border-radius: 0.5rem;
+        border: 1px solid #d1d5db;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.875rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1 style="margin: 0; font-size: 1.35rem">esseal-phone-input</h1>
+      <button id="theme-toggle" class="toggle" type="button">Toggle Dark Mode</button>
+    </div>
+
+    <div class="card">
+      <h2>1. Default (Emoji Flags, Zero-Dep Engine, Clearable, Blur Validation)</h2>
+      <p class="desc">Preferred countries (PK, US, GB, AE), strict mode, hidden E.164 input.</p>
+      <input id="phone-default" />
+      <pre id="out-default" class="output"></pre>
+    </div>
+
+    <div class="card" style="overflow: hidden">
+      <h2>2. Offline SVG Flags + Portal Dropdown + libphonenumber-js Adapter</h2>
+      <p class="desc">Inside an <code>overflow: hidden</code> card using <code>dropdownContainer: document.body</code> and bundled offline SVG flags.</p>
+      <div id="phone-strict"></div>
+      <pre id="out-strict" class="output"></pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Web Component (&lt;esseal-phone-input&gt;)</h2>
+      <p class="desc">Drop-in HTML tag with light DOM styling.</p>
+      <esseal-phone-input default-country="GB" clearable></esseal-phone-input>
+    </div>
+
+    <div class="card" dir="rtl">
+      <h2>4. RTL Layout (Arabic / Urdu)</h2>
+      <p class="desc">Right-to-left layout with localized Arabic country names.</p>
+      <div id="phone-rtl"></div>
+    </div>
+
+    <script type="module">
+      import { createPhoneInput } from '../src/index.ts';
+      import { svgFlagRenderer } from '../src/flags/index.ts';
+      import { libphonenumberEngine } from '../src/adapters/libphonenumber.ts';
+      import '../src/web-component/index.ts';
+
+      const outDefault = document.getElementById('out-default');
+      const p1 = createPhoneInput('#phone-default', {
+        defaultCountry: 'PK',
+        preferredCountries: ['PK', 'US', 'GB', 'AE'],
+        strictMode: true,
+        clearable: true,
+        hiddenInputName: 'phone_e164',
+        onChange(parsed) {
+          outDefault.textContent = JSON.stringify(parsed, null, 2);
+        },
+      });
+      outDefault.textContent = JSON.stringify(p1.getParsed(), null, 2);
+
+      const outStrict = document.getElementById('out-strict');
+      const p2 = createPhoneInput('#phone-strict', {
+        defaultCountry: 'US',
+        mode: 'international',
+        renderFlag: svgFlagRenderer,
+        dropdownContainer: document.body,
+        engine: libphonenumberEngine,
+        onChange(parsed) {
+          outStrict.textContent = JSON.stringify(parsed, null, 2);
+        },
+      });
+      outStrict.textContent = JSON.stringify(p2.getParsed(), null, 2);
+
+      createPhoneInput('#phone-rtl', {
+        defaultCountry: 'SA',
+        dir: 'rtl',
+        locale: 'ar',
+      });
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+      });
+    </script>
+  </body>
+</html>
