@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPhoneInput } from '../src/index';
-import { svgFlagRenderer } from '../src/flags/index';
+import { spriteFlagRenderer } from '../src/flags/sprite';
+import { svgFlagRenderer } from '../src/flags/svg';
 
 describe('EssealPhoneInput DOM UI', () => {
   afterEach(() => {
@@ -37,13 +38,22 @@ describe('EssealPhoneInput DOM UI', () => {
     expect(host.querySelector('#my-phone')).toBe(input);
   });
 
-  it('defaults to emoji flags (zero network requests) and supports offline svgFlagRenderer', () => {
+  it('defaults to emoji flags (zero network requests) and supports offline spriteFlagRenderer & svgFlagRenderer', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
     const emojiInst = createPhoneInput(container, { defaultCountry: 'PK' });
     expect(container.querySelector('.epi-flag-emoji')?.textContent).toBe('🇵🇰');
     emojiInst.destroy();
+
+    const spriteInst = createPhoneInput(container, {
+      defaultCountry: 'PK',
+      renderFlag: spriteFlagRenderer,
+    });
+    const spriteEl = container.querySelector<HTMLElement>('.epi-flag-sprite');
+    expect(spriteEl).not.toBeNull();
+    expect(spriteEl?.style.backgroundImage).toContain('data:image/webp;base64,');
+    spriteInst.destroy();
 
     const svgInst = createPhoneInput(container, {
       defaultCountry: 'PK',

@@ -9,6 +9,8 @@ export default defineConfig({
         index: resolve(__dirname, 'src/index.ts'),
         'core/index': resolve(__dirname, 'src/core/index.ts'),
         'flags/index': resolve(__dirname, 'src/flags/index.ts'),
+        'flags/sprite': resolve(__dirname, 'src/flags/sprite.ts'),
+        'flags/svg': resolve(__dirname, 'src/flags/svg.ts'),
         'adapters/libphonenumber': resolve(__dirname, 'src/adapters/libphonenumber.ts'),
         'adapters/libphonenumberFactory': resolve(
           __dirname,

@@ -40,20 +40,24 @@ const phone = createPhoneInput('#phone', {
 });
 ```
 
-## Offline Crisp SVG Flags (Zero Network)
+## Offline Crisp Flags (Zero Network)
 
-By default, `flagMode` is `'emoji'` (0 KB, zero network requests). If you want crisp cross-platform SVG flags (e.g. on Windows) without calling an external CDN, import `svgFlagRenderer` from `esseal-phone-input/flags`:
+By default, `flagMode` is `'emoji'` (`0 KB`, zero network requests). If you want crisp cross-platform flags (e.g. on Windows) without calling an external CDN, choose between two opt-in offline flag packs:
+
+- **2× Retina WebP Sprite (Recommended, ~70 KB gzipped):** Single image decode for all 243 flags via `esseal-phone-input/flags/sprite`:
 
 ```ts
 import { createPhoneInput } from 'esseal-phone-input';
-import { svgFlagRenderer } from 'esseal-phone-input/flags';
+import { spriteFlagRenderer } from 'esseal-phone-input/flags/sprite';
 import 'esseal-phone-input/style.css';
 
 createPhoneInput('#phone', {
   defaultCountry: 'US',
-  renderFlag: svgFlagRenderer,
+  renderFlag: spriteFlagRenderer,
 });
 ```
+
+- **Vector SVGs (~485 KB gzipped):** Full-detail 4:3 SVGs via `esseal-phone-input/flags/svg` (`svgFlagRenderer`, `getFlagSvg`, `getFlagDataUri`).
 
 You can also use `flagMode: 'cdn'` (uses `flagcdn.com` or custom `flagCdnUrl`) or `flagMode: 'none'` (ISO2 text badge).
 

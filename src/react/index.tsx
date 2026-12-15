@@ -24,7 +24,13 @@ import '../ui/style.css';
 export interface PhoneInputProps
   extends Omit<
     PhoneInputOptions,
-    'initialValue' | 'hiddenInputName' | 'onChange' | 'onCountryChange' | 'onValidityChange' | 'onBlur' | 'onFocus'
+    | 'initialValue'
+    | 'hiddenInputName'
+    | 'onChange'
+    | 'onCountryChange'
+    | 'onValidityChange'
+    | 'onBlur'
+    | 'onFocus'
   > {
   id?: string;
   name?: string;
@@ -36,6 +42,10 @@ export interface PhoneInputProps
   onValidityChange?: (validation: PhoneValidationResult) => void;
   onBlur?: (parsed: ParsedPhone) => void;
   onFocus?: (parsed: ParsedPhone) => void;
+}
+
+function serializeCountryList(list?: readonly CountryIso2[]): string {
+  return list ? list.join(',') : '';
 }
 
 /**
@@ -97,6 +107,9 @@ export const PhoneInput = forwardRef<PhoneInputInstance | null, PhoneInputProps>
       onValidityChange,
       onBlur,
       onFocus,
+      flagCdnUrl,
+      renderFlag,
+      geoIpLookup,
     });
     callbacksRef.current = {
       onChange,
@@ -104,17 +117,38 @@ export const PhoneInput = forwardRef<PhoneInputInstance | null, PhoneInputProps>
       onValidityChange,
       onBlur,
       onFocus,
+      flagCdnUrl,
+      renderFlag,
+      geoIpLookup,
     };
 
+    // Track latest value so structural remounts preserve user-entered state
+    const latestValueRef = useRef<string | undefined>(value ?? defaultValue);
+    if (value !== undefined) {
+      latestValueRef.current = value;
+    }
+
     useImperativeHandle(ref, () => instanceRef.current as PhoneInputInstance, []);
+
+    const onlyKey = serializeCountryList(onlyCountries);
+    const excludeKey = serializeCountryList(excludeCountries);
+    const preferredKey = serializeCountryList(preferredCountries);
+    const countryNamesKey = countryNames ? JSON.stringify(countryNames) : '';
 
     useEffect(() => {
       const host = hostRef.current;
       if (!host) return;
 
+      const initialCountry =
+        country ?? instanceRef.current?.getCountry()?.iso2 ?? defaultCountry;
+      const initialVal =
+        value !== undefined
+          ? value
+          : instanceRef.current?.getValue() ?? latestValueRef.current;
+
       const instance = createPhoneInput(host, {
-        defaultCountry: country ?? defaultCountry,
-        initialValue: value ?? defaultValue,
+        defaultCountry: initialCountry,
+        initialValue: initialVal,
         mode,
         onlyCountries,
         excludeCountries,
@@ -134,20 +168,27 @@ export const PhoneInput = forwardRef<PhoneInputInstance | null, PhoneInputProps>
         clearButtonAriaLabel,
         validateOn,
         flagMode,
-        flagCdnUrl,
-        renderFlag,
+        flagCdnUrl: flagCdnUrl
+          ? (iso2) => callbacksRef.current.flagCdnUrl!(iso2)
+          : undefined,
+        renderFlag: renderFlag
+          ? (c) => callbacksRef.current.renderFlag!(c)
+          : undefined,
         dropdownContainer,
         hiddenInputName: name,
         disabled,
         readOnly,
         required,
         dir,
-        geoIpLookup,
+        geoIpLookup: geoIpLookup
+          ? () => callbacksRef.current.geoIpLookup!()
+          : undefined,
         autoDetectLocale,
         ariaLabel,
         countrySelectAriaLabel,
         className,
         onChange: (parsed) => {
+          latestValueRef.current = parsed.raw;
           callbacksRef.current.onChange?.(parsed.e164 || parsed.raw, parsed);
         },
         onCountryChange: (nextCountry) => {
@@ -174,9 +215,57 @@ export const PhoneInput = forwardRef<PhoneInputInstance | null, PhoneInputProps>
         instance.destroy();
         instanceRef.current = null;
       };
-      // Re-mount only when structural/engine configuration changes
+      // Re-mount cleanly whenever structural/country/behavior options change
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mode, engine, locale, searchable, clearable, flagMode, hiddenNameKey(name)]);
+    }, [
+      mode,
+      engine,
+      locale,
+      onlyKey,
+      excludeKey,
+      preferredKey,
+      countryNamesKey,
+      strictMode,
+      autoDetectCountry,
+      autoPlaceholder,
+      searchable,
+      searchPlaceholder,
+      noResultsText,
+      autoFocusSearch,
+      clearable,
+      clearButtonAriaLabel,
+      validateOn,
+      flagMode,
+      Boolean(renderFlag),
+      Boolean(flagCdnUrl),
+      dropdownContainer,
+      name,
+      autoDetectLocale,
+      ariaLabel,
+      countrySelectAriaLabel,
+    ]);
+
+    // Sync lightweight DOM attributes without remounting
+    useEffect(() => {
+      const instance = instanceRef.current;
+      if (!instance) return;
+      if (id) {
+        instance.input.id = id;
+      } else {
+        instance.input.removeAttribute('id');
+      }
+      if (dir) {
+        instance.element.dir = dir;
+      } else {
+        instance.element.removeAttribute('dir');
+      }
+      instance.element.className = ['epi-root', className].filter(Boolean).join(' ');
+      instance.input.readOnly = Boolean(readOnly);
+      instance.input.required = Boolean(required);
+      if (placeholder !== undefined) {
+        instance.input.placeholder = placeholder;
+      }
+    }, [id, dir, className, readOnly, required, placeholder]);
 
     // Sync controlled `value`
     useEffect(() => {
@@ -209,10 +298,6 @@ export const PhoneInput = forwardRef<PhoneInputInstance | null, PhoneInputProps>
   }
 );
 
-function hiddenNameKey(name: string | undefined): string {
-  return name ?? '';
-}
-
 export interface UsePhoneInputReturn extends PhoneInputState {
   countries: readonly CountryData[];
   handleInput: (rawValue: string, caret?: number) => { value: string; caret: number };
@@ -229,10 +314,14 @@ export interface UsePhoneInputReturn extends PhoneInputState {
 export function usePhoneInput(
   options: PhoneControllerOptions = {}
 ): UsePhoneInputReturn {
+  const onlyKey = serializeCountryList(options.onlyCountries);
+  const excludeKey = serializeCountryList(options.excludeCountries);
+  const preferredKey = serializeCountryList(options.preferredCountries);
+
   const controller = useMemo(
     () => new PhoneController(options),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [options.mode, options.engine, options.locale]
+    [options.mode, options.engine, options.locale, onlyKey, excludeKey, preferredKey]
   );
 
   const [state, setState] = useState<PhoneInputState>(() => controller.getState());

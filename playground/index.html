@@ -81,8 +81,8 @@
     </div>
 
     <div class="card" style="overflow: hidden">
-      <h2>2. Offline SVG Flags + Portal Dropdown + libphonenumber-js Adapter</h2>
-      <p class="desc">Inside an <code>overflow: hidden</code> card using <code>dropdownContainer: document.body</code> and bundled offline SVG flags.</p>
+      <h2>2. Offline 2x Retina WebP Sprite Flags + Portal Dropdown + libphonenumber-js Adapter</h2>
+      <p class="desc">Inside an <code>overflow: hidden</code> card using <code>dropdownContainer: document.body</code> and <code>spriteFlagRenderer</code>.</p>
       <div id="phone-strict"></div>
       <pre id="out-strict" class="output"></pre>
     </div>
@@ -101,7 +101,7 @@
 
     <script type="module">
       import { createPhoneInput } from '../src/index.ts';
-      import { svgFlagRenderer } from '../src/flags/index.ts';
+      import { spriteFlagRenderer } from '../src/flags/sprite.ts';
       import { libphonenumberEngine } from '../src/adapters/libphonenumber.ts';
       import '../src/web-component/index.ts';
 
@@ -122,7 +122,7 @@
       const p2 = createPhoneInput('#phone-strict', {
         defaultCountry: 'US',
         mode: 'international',
-        renderFlag: svgFlagRenderer,
+        renderFlag: spriteFlagRenderer,
         dropdownContainer: document.body,
         engine: libphonenumberEngine,
         onChange(parsed) {

@@ -40,6 +40,24 @@ describe('React wrapper & hook', () => {
     expect(hidden.name).toBe('phone_e164');
     expect(hidden.value).toBe('+923001234567');
 
+    // Dynamically update structural + DOM props without losing value
+    act(() => {
+      root.render(
+        <PhoneInput
+          defaultCountry="PK"
+          onlyCountries={['PK', 'AE']}
+          readOnly
+          value="+923001234567"
+          name="phone_e164"
+          onChange={onChange}
+        />
+      );
+    });
+
+    const updatedInput = container.querySelector<HTMLInputElement>('.epi-input')!;
+    expect(updatedInput.readOnly).toBe(true);
+    expect(updatedInput.value).toBe('300 1234567');
+
     act(() => {
       root.unmount();
     });
